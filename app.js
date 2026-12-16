@@ -4,7 +4,7 @@
   const STORAGE_KEY = 'return-market-catalog-v1';
   const SEEDED_KEY = 'return-market-seeded-version';
   const USER_LINK_VERSION = 'dcinside-ipad1-1033696-user-links-v17';
-  const CATALOG_VERSION = 'coupang-apple-return-market-2026-08-05-v3';
+  const CATALOG_VERSION = 'coupang-apple-return-market-2026-12-16-v4';
   const sourceUrl = 'https://pages.coupang.com/p/163488?sourceType=oms_share';
   const DEFAULT_PRODUCTS = Array.isArray(window.RETURN_MARKET_DEFAULT_PRODUCTS) ? window.RETURN_MARKET_DEFAULT_PRODUCTS : [];
   const USER_LINKS = Array.isArray(window.RETURN_MARKET_USER_LINKS) ? window.RETURN_MARKET_USER_LINKS : [];
@@ -54,7 +54,8 @@
     const year = Number(name.match(/20(2[0-9])/i)?.[0] || 0);
     if (category === '아이폰') {
       if (/air/.test(name) && !/airpods/.test(name)) return 170.5;
-      const generation = Number(name.match(/아이폰\s*(1[1-7])|iphone\s*(1[1-7])/i)?.[1] || name.match(/\b(1[1-7])\s*(?:pro|promax|프로나|프로맥스|e|[\uAC00-\uD7A3])/i)?.[1] || 0);
+      if (/duo/.test(name)) return 180.5;
+      const generation = Number(name.match(/아이폰\s*(1[1-9])|iphone\s*(1[1-9])/i)?.[1] || name.match(/\b(1[1-9])\s*(?:pro|promax|프로나|프로맥스|e|[\uAC00-\uD7A3])/i)?.[1] || 0);
       if (/se/.test(name)) return 50 + Number(name.match(/se\s*([23])/i)?.[1] || 0);
       return generation * 10;
     }
@@ -64,18 +65,18 @@
       return Number(name.match(/(?:watch|워치)\s*(\d{1,2})/i)?.[1] || 0) * 10;
     }
     if (category === '아이패드') {
-      const chipMatch = name.match(/(?:\bm\s*([1-5])\b|m([1-5])\b)/i);
+      const chipMatch = name.match(/(?:\bm\s*([1-9])\b|m([1-9])\b)/i);
       const chip = Number(chipMatch?.[1] || chipMatch?.[2] || 0);
       const family = /pro|프로/.test(name) ? 3 : /air|에어/.test(name) ? 2 : /mini|미니/.test(name) ? 1 : 0;
       const nonM = /a\s*16|a16/.test(name) ? 0.8 : /a\s*17|a17/.test(name) ? 0.7 : 0;
       return chip * 1000 + family * 10 + nonM;
     }
     if (category === '맥') {
-      const chipMatch = name.match(/(?:\bm\s*([1-5])\b|m([1-5])\b)/i);
+      const chipMatch = name.match(/(?:\bm\s*([1-9])\b|m([1-9])\b)/i);
       const chip = Number(chipMatch?.[1] || chipMatch?.[2] || 0);
       const family = /(?:pro|max|ultra|프로|맥스|울트라)/.test(name) ? 3 : /air|에어/.test(name) ? 2 : /mini|미니/.test(name) ? 1 : 0;
       const intel = /intel|인텔|core\s*i[357]/.test(name) ? -100 : 0;
-      return chip * 1000 + family * 10 + year + intel;
+      return chip * 1000 + family * 10 + (year ? year - 2000 : 0) + intel;
     }
     const chip = Number(name.match(/m\s*([1-5])/i)?.[1] || 0);
     return Math.max(chip * 100, year);
