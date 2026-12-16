@@ -4,7 +4,7 @@
   const STORAGE_KEY = 'return-market-catalog-v1';
   const SEEDED_KEY = 'return-market-seeded-version';
   const USER_LINK_VERSION = 'dcinside-ipad1-1033696-user-links-v17';
-  const CATALOG_VERSION = 'coupang-apple-return-market-2026-12-16-v4';
+  const CATALOG_VERSION = 'coupang-apple-return-market-2026-12-16-v5';
   const sourceUrl = 'https://pages.coupang.com/p/163488?sourceType=oms_share';
   const DEFAULT_PRODUCTS = Array.isArray(window.RETURN_MARKET_DEFAULT_PRODUCTS) ? window.RETURN_MARKET_DEFAULT_PRODUCTS : [];
   const USER_LINKS = Array.isArray(window.RETURN_MARKET_USER_LINKS) ? window.RETURN_MARKET_USER_LINKS : [];
@@ -35,7 +35,7 @@
     const text = String(name).toLowerCase();
     const isWatchBody = /(?:apple watch|애플워치|워치)/.test(text) && (/(?:알루미늄|티타늄)\s*케이스/.test(text) || /gps|cellular/.test(text));
     const accessoryText = text.replace(/알루미늄\s*케이스/g, '');
-    const isAccessory = !isWatchBody && /(?:case|케이스|커버|폴리오|키보드|keyboard|트랙패드|trackpad|펜슬|pencil|케이블|cable|충전기|어댑터|adapter|스트랩|밴드|밀레니즈|링크 브레이슬릿|실리콘|가죽|맥세이프|magsafe|보호필름|필름)/.test(accessoryText);
+    const isAccessory = !isWatchBody && /(?:case|케이스|커버|폴리오|키보드|keyboard|트랙패드|trackpad|펜슬|pencil|케이블|cable|충전기|어댑터|adapter|스트랩|밴드|밀레니즈|링크 브레이슬릿|브레이슬릿|모던 버클|마그네틱 링크|스포츠 루프|솔로 루프|트레일 루프|알파인 루프|밀레니즈 루프|실리콘|가죽|맥세이프|magsafe|보호필름|필름|folio|디스플레이|display)/.test(accessoryText);
     if (isAccessory) return '액세서리';
     if (/(?:beats|비츠)/.test(text) && /(?:studio|버즈|buds|solo|fit|flex|헤드|headphone|이어폰|스피커)/.test(text)) return '비츠';
     if (/airpods|에어팟/.test(text)) return '에어팟';
