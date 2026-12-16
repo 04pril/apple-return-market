@@ -33,14 +33,14 @@
   };
   function productCategory(name, category = '') {
     const text = String(name).toLowerCase();
-    const isWatchBody = /(?:apple watch|애플워치|워치)/.test(text) && /알루미늄\s*케이스/.test(text);
+    const isWatchBody = /(?:apple watch|애플워치|워치)/.test(text) && (/(?:알루미늄|티타늄)\s*케이스/.test(text) || /gps|cellular/.test(text));
     const accessoryText = text.replace(/알루미늄\s*케이스/g, '');
     const isAccessory = !isWatchBody && /(?:case|케이스|커버|폴리오|키보드|keyboard|트랙패드|trackpad|펜슬|pencil|케이블|cable|충전기|어댑터|adapter|스트랩|밴드|밀레니즈|링크 브레이슬릿|실리콘|가죽|맥세이프|magsafe|보호필름|필름)/.test(accessoryText);
     if (isAccessory) return '액세서리';
     if (/(?:beats|비츠)/.test(text) && /(?:studio|버즈|buds|solo|fit|flex|헤드|headphone|이어폰|스피커)/.test(text)) return '비츠';
     if (/airpods|에어팟/.test(text)) return '에어팟';
     if (/watch|워치/.test(text)) return '애플워치';
-    if (/macbook|맥북|맥미니|맥 미니|맥 네오/.test(text)) return '맥';
+    if (/macbook|맥북|맥미니|맥 미니|맥 네오|아이맥|imac|맥스튜디오|맥 스튜디오/.test(text)) return '맥';
     if (/iphone|아이폰/.test(text)) return '아이폰';
     if (/ipad|아이패드|패드|스탠다드 글래스/.test(text)) return '아이패드';
     if (/매직|magic keyboard|trackpad|트랙패드|펜슬|pencil|폴리오|케이스|케이블|밀레니즈/.test(text)) return '액세서리';
@@ -60,7 +60,7 @@
       return generation * 10;
     }
     if (category === '애플워치') {
-      if (/ultra/.test(name)) return 120 + Number(name.match(/ultra\s*([12])/i)?.[1] || 1);
+      if (/ultra/.test(name)) return 120 + Number(name.match(/ultra\s*([1-9])/i)?.[1] || 1);
       if (/se/.test(name)) return 80 + Number(name.match(/se\s*([23])/i)?.[1] || 1);
       return Number(name.match(/(?:watch|워치)\s*(\d{1,2})/i)?.[1] || 0) * 10;
     }
@@ -117,7 +117,7 @@
   let products = loadProducts();
   if (localStorage.getItem(SEEDED_KEY) !== CATALOG_VERSION) {
     const existing = new Map(products.map((product) => [product.id, product]));
-    const defaults = structuredClone(DEFAULT_PRODUCTS).map((product) => ({ ...product, favorite: Boolean(existing.get(product.id)?.favorite) }));
+    const defaults = structuredClone(DEFAULT_PRODUCTS).filter((product) => product.id !== 'coupang-81642176961').map((product) => ({ ...product, category: productCategory(product.name, product.category), favorite: Boolean(existing.get(product.id)?.favorite) }));
     const customProducts = products.filter((product) => !product.id.startsWith('coupang-'));
     products = [...defaults, ...customProducts];
     localStorage.setItem(SEEDED_KEY, CATALOG_VERSION);
