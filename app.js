@@ -4,7 +4,7 @@
   const STORAGE_KEY = 'return-market-catalog-v1';
   const SEEDED_KEY = 'return-market-seeded-version';
   const USER_LINK_VERSION = 'dcinside-ipad1-1033696-user-links-v17';
-  const CATALOG_VERSION = 'coupang-apple-return-market-2026-08-05-v3';
+  const CATALOG_VERSION = 'coupang-apple-return-market-2026-12-16-v4';
   const sourceUrl = 'https://pages.coupang.com/p/163488?sourceType=oms_share';
   const DEFAULT_PRODUCTS = Array.isArray(window.RETURN_MARKET_DEFAULT_PRODUCTS) ? window.RETURN_MARKET_DEFAULT_PRODUCTS : [];
   const USER_LINKS = Array.isArray(window.RETURN_MARKET_USER_LINKS) ? window.RETURN_MARKET_USER_LINKS : [];
@@ -33,14 +33,14 @@
   };
   function productCategory(name, category = '') {
     const text = String(name).toLowerCase();
-    const isWatchBody = /(?:apple watch|애플워치|워치)/.test(text) && /알루미늄\s*케이스/.test(text);
+    const isWatchBody = /(?:apple watch|애플워치|워치)/.test(text) && (/(?:알루미늄|티타늄)\s*케이스/.test(text) || /gps|cellular/.test(text));
     const accessoryText = text.replace(/알루미늄\s*케이스/g, '');
     const isAccessory = !isWatchBody && /(?:case|케이스|커버|폴리오|키보드|keyboard|트랙패드|trackpad|펜슬|pencil|케이블|cable|충전기|어댑터|adapter|스트랩|밴드|밀레니즈|링크 브레이슬릿|실리콘|가죽|맥세이프|magsafe|보호필름|필름)/.test(accessoryText);
     if (isAccessory) return '액세서리';
     if (/(?:beats|비츠)/.test(text) && /(?:studio|버즈|buds|solo|fit|flex|헤드|headphone|이어폰|스피커)/.test(text)) return '비츠';
     if (/airpods|에어팟/.test(text)) return '에어팟';
     if (/watch|워치/.test(text)) return '애플워치';
-    if (/macbook|맥북|맥미니|맥 미니|맥 네오/.test(text)) return '맥';
+    if (/macbook|맥북|맥미니|맥 미니|맥 네오|아이맥|imac|맥스튜디오|맥 스튜디오/.test(text)) return '맥';
     if (/iphone|아이폰/.test(text)) return '아이폰';
     if (/ipad|아이패드|패드|스탠다드 글래스/.test(text)) return '아이패드';
     if (/매직|magic keyboard|trackpad|트랙패드|펜슬|pencil|폴리오|케이스|케이블|밀레니즈/.test(text)) return '액세서리';
@@ -54,28 +54,29 @@
     const year = Number(name.match(/20(2[0-9])/i)?.[0] || 0);
     if (category === '아이폰') {
       if (/air/.test(name) && !/airpods/.test(name)) return 170.5;
-      const generation = Number(name.match(/아이폰\s*(1[1-7])|iphone\s*(1[1-7])/i)?.[1] || name.match(/\b(1[1-7])\s*(?:pro|promax|프로나|프로맥스|e|[\uAC00-\uD7A3])/i)?.[1] || 0);
+      if (/duo/.test(name)) return 180.5;
+      const generation = Number(name.match(/아이폰\s*(1[1-9])|iphone\s*(1[1-9])/i)?.[1] || name.match(/\b(1[1-9])\s*(?:pro|promax|프로나|프로맥스|e|[\uAC00-\uD7A3])/i)?.[1] || 0);
       if (/se/.test(name)) return 50 + Number(name.match(/se\s*([23])/i)?.[1] || 0);
       return generation * 10;
     }
     if (category === '애플워치') {
-      if (/ultra/.test(name)) return 120 + Number(name.match(/ultra\s*([12])/i)?.[1] || 1);
+      if (/ultra/.test(name)) return 120 + Number(name.match(/ultra\s*([1-9])/i)?.[1] || 1);
       if (/se/.test(name)) return 80 + Number(name.match(/se\s*([23])/i)?.[1] || 1);
-      return Number(name.match(/(?:watch|워치)\s*(\d{1,2})/i)?.[1] || 0) * 10;
+      return Number(name.match(/(?:watch|워치)\s*(?:series|시리즈)?\s*(\d{1,2})/i)?.[1] || 0) * 10;
     }
     if (category === '아이패드') {
-      const chipMatch = name.match(/(?:\bm\s*([1-5])\b|m([1-5])\b)/i);
+      const chipMatch = name.match(/(?:\bm\s*([1-9])\b|m([1-9])\b)/i);
       const chip = Number(chipMatch?.[1] || chipMatch?.[2] || 0);
       const family = /pro|프로/.test(name) ? 3 : /air|에어/.test(name) ? 2 : /mini|미니/.test(name) ? 1 : 0;
       const nonM = /a\s*16|a16/.test(name) ? 0.8 : /a\s*17|a17/.test(name) ? 0.7 : 0;
       return chip * 1000 + family * 10 + nonM;
     }
     if (category === '맥') {
-      const chipMatch = name.match(/(?:\bm\s*([1-5])\b|m([1-5])\b)/i);
+      const chipMatch = name.match(/(?:\bm\s*([1-9])\b|m([1-9])\b)/i);
       const chip = Number(chipMatch?.[1] || chipMatch?.[2] || 0);
       const family = /(?:pro|max|ultra|프로|맥스|울트라)/.test(name) ? 3 : /air|에어/.test(name) ? 2 : /mini|미니/.test(name) ? 1 : 0;
       const intel = /intel|인텔|core\s*i[357]/.test(name) ? -100 : 0;
-      return chip * 1000 + family * 10 + year + intel;
+      return chip * 1000 + family * 10 + (year ? year - 2000 : 0) + intel;
     }
     const chip = Number(name.match(/m\s*([1-5])/i)?.[1] || 0);
     return Math.max(chip * 100, year);
@@ -116,7 +117,7 @@
   let products = loadProducts();
   if (localStorage.getItem(SEEDED_KEY) !== CATALOG_VERSION) {
     const existing = new Map(products.map((product) => [product.id, product]));
-    const defaults = structuredClone(DEFAULT_PRODUCTS).map((product) => ({ ...product, favorite: Boolean(existing.get(product.id)?.favorite) }));
+    const defaults = structuredClone(DEFAULT_PRODUCTS).filter((product) => product.id !== 'coupang-81642176961').map((product) => ({ ...product, category: productCategory(product.name, product.category), favorite: Boolean(existing.get(product.id)?.favorite) }));
     const customProducts = products.filter((product) => !product.id.startsWith('coupang-'));
     products = [...defaults, ...customProducts];
     localStorage.setItem(SEEDED_KEY, CATALOG_VERSION);
