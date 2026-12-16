@@ -62,7 +62,7 @@
     if (category === '애플워치') {
       if (/ultra/.test(name)) return 120 + Number(name.match(/ultra\s*([1-9])/i)?.[1] || 1);
       if (/se/.test(name)) return 80 + Number(name.match(/se\s*([23])/i)?.[1] || 1);
-      return Number(name.match(/(?:watch|워치)\s*(\d{1,2})/i)?.[1] || 0) * 10;
+      return Number(name.match(/(?:watch|워치)\s*(?:series|시리즈)?\s*(\d{1,2})/i)?.[1] || 0) * 10;
     }
     if (category === '아이패드') {
       const chipMatch = name.match(/(?:\bm\s*([1-9])\b|m([1-9])\b)/i);
